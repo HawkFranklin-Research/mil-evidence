@@ -2,12 +2,12 @@
 
 ## Evidence Review
 
-Working author preview covering 62 studies and 1,426 fields. Suggested locations are machine-generated leads awaiting independent review.
+[Open the public study explorer](https://hawkfranklin-research.github.io/mil-evidence/)
 
-Enter your author ID, select a field and check the cited source. Open source PDF retrieves the original from the public GitHub LFS repository and verifies its SHA-256 digest before display. The publication link provides an alternative, but pagination may differ. Check the file hash before using coordinates. Record uncertainty or corrections where appropriate.
+Choose a study and expand a field to inspect suggested source locations. Open article displays the proceedings page, an explicitly labelled arXiv preprint for supported records where publisher embedding is unreliable, or the publisher directly. Open in new tab always links to the publication. Institutional access may require that option. No PDFs are uploaded through this site.
 
-Decisions stay in this browser under your author ID. Export decisions before changing devices or clearing browser data and share the JSON privately with the review team.
+The review covers 62 studies × 23 fields. Of 1,426 entries, 1,337 had initial candidate locations. A follow-up AI-assisted audit of the other 89 found locations for 75, including 20 source-reference checks. The resulting 1,412 mapped entries are navigation aids. Human verification remains pending. For 14 fields no supporting passage was identified within the available material. These gaps cannot establish absence from all versions or supplements.
 
-Before final release, reconcile author exports, remove editing controls and temporary PDF links, and publish only the adjudicated evidence. Unpublish the temporary Pages site when review ends.
+Coordinates use one-based PDF pages and points from the upper left of the examined file. Linked versions can differ. The follow-up corrected the J31 section ranges and recovered the P23 repository link from a PDF annotation.
 
-**Open source PDF** overlays the study list. Close it with × to return to the same row. The viewer starts at the first suggested PDF page when supported by your browser. Fallback external copies can change or block embedding. Use **Local PDF** to check the exact version against its SHA-256 digest without uploading anything. The most recent matching local file stays available until you reload or select a different matching file.
+GitHub Pages deploys the read-only index and evidence JSON from main. The earlier author interface is preserved on the v1-author branch. Browser-local author records are separate from this dataset.
