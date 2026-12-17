@@ -82,9 +82,10 @@ const publicPDF={
   "J29": "https://arxiv.org/pdf/2404.00351",
   "J30": "https://arxiv.org/pdf/2307.02249"
 }
-let selectedFile,activeRow
+let selectedFile,activeRow,request
 function closeReader(restore=true){
  if($('reader').hidden)return
+ request?.abort()
  activeRow=null
  $('reader').hidden=true
  $('frame').removeAttribute('src')
@@ -94,7 +95,7 @@ function closeReader(restore=true){
 }
 function displayPDF(row,url,local){
  const page=row.f.candidates[0]?.page||1
- $('hint').textContent=local?'Local PDF · SHA-256 matched.':'External PDF · Version unverified. If blocked or different, choose Local PDF.'
+ $('hint').textContent=local?'Original PDF · SHA-256 matched.':'External PDF · Version unverified. If blocked or different, choose Local PDF.'
  $('frame').src=url+'#page='+page+'&view=FitH'
  $('frame').hidden=false
 }
@@ -104,10 +105,34 @@ function openReader(row){
  $('reader').hidden=false
  document.querySelector('.left section').inert=true
  $('closePdf').focus({preventScroll:true})
- const local=selectedFile?.study===row.p.study
- const url=local?selectedFile.url:publicPDF[row.p.study]
- if(url)displayPDF(row,url,local)
- else $('hint').textContent='Select '+row.p.filename+' using Local PDF. You can download it from the private GitHub link first. Files stay on this device.'
+ if(selectedFile?.study===row.p.study)return displayPDF(row,selectedFile.url,true)
+ request?.abort()
+ request=new AbortController()
+ const {signal}=request
+ $('hint').textContent='Loading original PDF and checking SHA-256…'
+ const url=$('detail').querySelector('a[href^="https://github.com/"]').href.replace('github.com/','media.githubusercontent.com/media/').replace('/blob/','/')
+ fetch(url,{signal,credentials:'omit',referrerPolicy:'no-referrer'})
+  .then(response=>{
+   if(!response.ok)throw Error()
+   return response.blob()
+  })
+  .then(async file=>{
+   if(!signal.aborted && !await verifyFile(file,row,signal))throw Error()
+  }).catch(()=>{
+   if(signal.aborted||activeRow!==row)return
+   if(publicPDF[row.p.study])displayPDF(row,publicPDF[row.p.study],false)
+   else $('hint').textContent='Original unavailable. Choose '+row.p.filename+' using Local PDF.'
+  })
+}
+async function verifyFile(file,row,signal){
+ const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+ if(row!==activeRow||signal?.aborted)return false
+ const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+ if(hash!==row.p.source_sha256)return false
+ if(selectedFile)URL.revokeObjectURL(selectedFile.url)
+ selectedFile={study:row.p.study,url:URL.createObjectURL(new Blob([file],{type:'application/pdf'}))}
+ displayPDF(row,selectedFile.url,true)
+ return true
 }
 $('closePdf').onclick=()=>closeReader()
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReader()})
@@ -117,16 +142,8 @@ $('file').onchange=async()=>{
  $('file').value=''
  if(!file||!row)return
  try{
-  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
-  if(row!==activeRow)return
-  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
-  if(hash!==row.p.source_sha256){
-   $('hint').textContent='Different file or version. Select '+row.p.filename+'. The viewer has not changed.'
-   return
-  }
-  if(selectedFile)URL.revokeObjectURL(selectedFile.url)
-  selectedFile={study:row.p.study,url:URL.createObjectURL(new Blob([file],{type:'application/pdf'}))}
-  displayPDF(row,selectedFile.url,true)
+  if(await verifyFile(file,row))request?.abort()
+  else if(activeRow===row)$('hint').textContent='Different file or version. Select '+row.p.filename+'. The viewer has not changed.'
  }catch{
   if(activeRow===row)$('hint').textContent='Could not verify the file. Choose the original PDF again.'
  }
@@ -148,7 +165,7 @@ function show(row){
  document.querySelector('[data-id="'+key+'"]').classList.add('active')
  $('detail').innerHTML=`<b>${key} · ${esc(f.label)}</b><h2>${esc(p.title)}</h2>
  <a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.doi||'Publication record · DOI missing from local metadata')} ↗</a>
- <div><button class="pdf" id="preview" aria-controls="reader">Open source PDF</button><a target="_blank" rel="noopener noreferrer" href="https://github.com/VatsalPatel18/pr-auc-papers/blob/17a621dd09779bac8d228b101368ea68f1d943ed/mil-papers/${p.study.startsWith('P')?'top31':'journal-set'}/pdfs/${encodeURIComponent(p.filename)}">GitHub ↗</a> <small>Private access required</small></div>
+ <div><button class="pdf" id="preview" aria-controls="reader">Open source PDF</button><a target="_blank" rel="noopener noreferrer" href="https://github.com/VatsalPatel18/pr-auc-papers/blob/17a621dd09779bac8d228b101368ea68f1d943ed/mil-papers/${p.study.startsWith('P')?'top31':'journal-set'}/pdfs/${encodeURIComponent(p.filename)}">GitHub ↗</a> <small>Original file</small></div>
  <p>${esc(p.filename)}<br><small>SHA-256 · ${p.source_sha256}</small></p>
  <details><summary>Source coverage and earlier audit</summary>${Object.entries(p.audit).map(([k,v])=>'<p><b>'+esc(k.replaceAll('_',' '))+'</b><br>'+esc(v)+'</p>').join('')}</details>
  <aside>Automatic matches only. Check the original document independently. PDF pages start at 1. Boxes use points from the top left, in x₀, y₀, x₁, y₁ order.
