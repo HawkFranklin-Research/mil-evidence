@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multiple Instance Learning as a pooling operation in computational pathology | Evidence Review</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#173439;font:15px/1.5 system-ui}header{background:#11383c;color:white;padding:20px 4%;display:flex;align-items:center;gap:15px;flex-wrap:wrap}h1{font:28px Georgia;margin:0 auto 0 0}h2{font:24px Georgia;margin:12px 0}small,b,label,th{font-size:13px}button,input,select,textarea{font:inherit;padding:9px;border:1px solid #becfcb;border-radius:6px;background:white;color:inherit}button,select{cursor:pointer}button:hover,a{color:#007161}header input,header button{color:#163639}nav{display:flex;flex-wrap:wrap;gap:10px;padding:16px 4%}nav input{flex:1;min-width:160px}main{display:grid;grid-template-columns:49% 51%;margin:0 4%;background:white;border:1px solid #dae3df;border-radius:10px;overflow:hidden}section,article{height:calc(100vh - 170px);overflow:auto}article{padding:22px;border-left:1px solid #dae3df;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px;border-bottom:1px solid #dae3df}th{position:sticky;top:0;background:#edf3f1}tr{cursor:pointer}tr:hover,.active{background:#dcf2eb}td:first-child{font-weight:bold}td:last-child{font-size:12px}summary{cursor:pointer;font-weight:600;margin:12px 0}aside{background:#fff4d7;padding:12px;border-radius:6px;font-size:14px}textarea{width:100%;min-height:85px}form>*{margin:5px 0}form button{background:#11665f;color:white}form button:hover{color:#fff;background:#174247}#msg{color:#924617} @media(max-width:850px){main{display:block}section{height:32vh}article{height:auto}td{padding:6px}header{gap:8px}}
+.mast{flex:1 1 560px}.mast div{margin-top:6px;color:#a9e3d6;letter-spacing:.08em;font-weight:600}.pdf{display:inline-block;background:#11665f;color:white;padding:8px 14px;border-radius:6px;text-decoration:none;margin:8px 8px 0 0}.pdf:hover{background:#174247}section,article{height:calc(100dvh - 220px);min-height:320px}@media(max-width:850px){section{height:32vh;min-height:180px}article{height:auto}}
+</style>
+<header><div class="mast"><h1>Multiple Instance Learning as a pooling operation in computational pathology</h1><div>Evidence Review</div></div><span id="count"></span><input id="author" placeholder="Author ID" aria-label="Author ID"><button id="download">Export decisions ↓</button></header>
+<nav><input id="search" placeholder="Search title, DOI, field or study ID" aria-label="Search"><select id="study" aria-label="Study"><option value="">All 62 studies</option></select><select id="status" aria-label="Decision"><option value="">All decisions</option><option>Pending</option><option>Confirmed</option><option>Correction</option><option>Unclear</option><option>Incomplete access</option><option>Not applicable</option></select></nav>
+<main><section><table><thead><tr><th>Study</th><th>Extraction field</th><th>Decision</th></tr></thead><tbody id="list"></tbody></table></section><article id="detail">Loading local evidence…</article></main>
+<script type="module">
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const papers=await fetch('evidence.json').then(r=>r.json())
+const rows=papers.flatMap(p=>p.fields.map(f=>({p,f,key:p.study+'-'+f.field})))
+for(const p of papers)$('study').add(new Option(p.study+' · '+p.title.slice(0,25)+'…',p.study))
+let current,records={},author=''
+function render(){
+ const q=$('search').value.trim().toLowerCase()
+ const filtered=rows.filter(({p,f,key})=>(!$('study').value||p.study===$('study').value)&&(!$('status').value||$('status').value===(records[key]?.decision||'Pending'))&&[key,p.title,p.doi,f.label].join(' ').toLowerCase().includes(q))
+ $('count').textContent=Object.keys(records).length+' / '+rows.length+' assessed · '+filtered.length+' shown'
+ $('list').innerHTML=filtered.map(({p,f,key})=>'<tr data-id="'+key+'"><td>'+p.study+'</td><td><small>'+f.field+'</small> '+esc(f.label)+'</td><td>'+esc(records[key]?.decision||'Pending')+'</td></tr>').join('')
+ if(!filtered.includes(current))current=filtered[0]
+ show(current)
+}
+function show(row){
+ current=row
+ document.querySelector('.active')?.classList.remove('active')
+ if(!row){$('detail').textContent='No matching fields.';return}
+ const {p,f,key}=row,r=records[key]
+ document.querySelector('[data-id="'+key+'"]').classList.add('active')
+ $('detail').innerHTML=`<b>${key} · ${esc(f.label)}</b><h2>${esc(p.title)}</h2>
+ <a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.doi||'Publication record · DOI missing from local metadata')} ↗</a>
+ <div><a class="pdf" target="_blank" rel="noopener noreferrer" href="https://github.com/VatsalPatel18/pr-auc-papers/blob/17a621dd09779bac8d228b101368ea68f1d943ed/mil-papers/${p.study.startsWith('P')?'top31':'journal-set'}/pdfs/${encodeURIComponent(p.filename)}">Open source PDF ↗</a><small>Requires private GitHub access</small></div>
+ <p>${esc(p.filename)}<br><small>SHA-256 · ${p.source_sha256}</small></p>
+ <details><summary>Source coverage and earlier audit</summary>${Object.entries(p.audit).map(([k,v])=>'<p><b>'+esc(k.replaceAll('_',' '))+'</b><br>'+esc(v)+'</p>').join('')}</details>
+ <aside>Automatic matches only. Check the original document independently. PDF pages start at 1. Boxes use points from the top left, in x₀, y₀, x₁, y₁ order.
+ ${f.candidates.map(c=>'<p><b>Page '+c.page+'</b> · ['+c.coordinates.join(', ')+']<br>'+esc(c.terms.join(' · '))+'</p>').join('')||'<p>No automatic match. Check the full source.</p>'}</aside>
+ <form><label for="locations">Checked PDF locations · one per line, page or page with four coordinates</label>
+<textarea id="locations" placeholder="6 72 241 485 296">${esc((r?.locations||[]).map(l=>[l.page,...(l.coordinates||[])].join(' ')).join('\n'))}</textarea>
+<label for="notes">Independent finding and evidence locations</label><textarea id="notes" required placeholder="Record your finding, pages and boxes or sections. For absence, list documents searched and gaps.">${esc(r?.notes||'')}</textarea>
+ <details><summary>Reveal earlier extraction for comparison</summary><p>${esc(f.finding)}</p></details>
+ <select id="decision" aria-label="Decision">${Array.from($('status').options).slice(1).map(o=>'<option>'+o.text+'</option>').join('')}</select>
+ <button>Save decision</button><div id="msg"></div><small>Saved in this browser for this author only. Export before changing devices. Pending clears a saved decision.</small></form>`
+ $('decision').value=r?.decision||'Pending'
+ document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ if(!author||author!==$('author').value.trim()||!$('notes').value.trim())return $('msg').textContent='Enter an author ID and evidence notes.'
+ const locations=$('locations').value.trim().split(/\n/).filter(x=>x.trim()).map(x=>x.trim().split(/[ ,]+/).map(Number))
+ if(locations.some(([p,...b])=>!Number.isInteger(p)||p<1||(b.length&&(b.length!==4||!b.every(Number.isFinite)||b[0]>=b[2]||b[1]>=b[3]))))return $('msg').textContent='Use a positive page number and optionally four ordered coordinates.'
+ const decision=$('decision').value
+ if(decision==='Pending')delete records[key]
+ else records[key]={study:p.study,field:f.field,doi:p.doi,source_sha256:p.source_sha256,locations:locations.map(([page,...box])=>({page,coordinates:box.length?box:null})),notes:$('notes').value,decision,author,time:new Date().toISOString()}
+ localStorage.setItem('mil3:'+author,JSON.stringify(records));render()
+ if(current===row)$('msg').textContent='Saved locally · '+decision
+ }
+}
+$('list').onclick=e=>show(rows.find(x=>x.key===e.target.closest('tr').dataset.id))
+for(const id of ['status','study','search'])$(id).oninput=render
+$('author').onchange=()=>{author=$('author').value.trim();records=JSON.parse(localStorage.getItem('mil3:'+author)||'{}');render()}
+$('download').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.values(records),null,2)],{type:'application/json'}));a.download='MIL-'+author+'.json';a.click()}
+render()
+</script></html>
