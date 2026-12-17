@@ -42,7 +42,7 @@ details[open] summary:after{content:'−'}
 .locations{background:#f6fbf9;padding:10px 18px}
 .location{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:7px 0}
 .location+.location{border-top:1px solid var(--line)}
-.location span{font:14px ui-monospace,monospace}
+
 .location b{font-size:14px}
 .legend{padding:10px 18px;border-top:1px solid var(--line);font-size:12px;color:#516d6a}
 #reader .bar{background:#16484a;color:white}
@@ -76,9 +76,9 @@ article{border:0;border-top:2px solid var(--line)}
 <article>
 <div id="intro"><div class="line"><code id="study"></code><button class="primary" id="open" disabled>Open article</button></div>
 <h2 id="title"></h2><a id="record" target="_blank" rel="noopener noreferrer"></a></div>
-<div class="bar"><b>Extraction fields</b><small>Suggested PDF locations</small></div>
+<div class="bar"><b>Extraction fields</b><small>Suggested PDF pages</small></div>
 <div id="fields"></div>
-<div class="legend">PDF pages start at 1. Coordinates are in points from the top left, listed as [x₀, y₀, x₁, y₁]. Page numbers can differ across editions.</div>
+<div class="legend">PDF pages start at 1. Page numbers can differ across editions.</div>
 </article></main>
 <script type="module">
 const $=id=>document.getElementById(id)
@@ -109,7 +109,7 @@ function showStudy(p){
   for(const l of f.locations){
    const line=document.createElement('div')
    line.className='location'
-   line.append(node('b','Page '+l.page),node('span','['+l.coordinates.join(', ')+']'))
+   line.append(node('b','Page '+l.page))
    if(l.section)line.firstChild.append(node('small',' · '+l.section))
    box.append(line)
   }

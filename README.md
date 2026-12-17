@@ -8,6 +8,10 @@ Choose a study and expand a field to inspect suggested source locations. Open ar
 
 The review covers 62 studies × 23 fields. Of 1,426 entries, 1,337 had initial candidate locations. A follow-up AI-assisted audit of the other 89 found locations for 75, including 20 source-reference checks. The resulting 1,412 mapped entries are navigation aids. Human verification remains pending. For 14 fields no supporting passage was identified within the available material. These gaps cannot establish absence from all versions or supplements.
 
-Coordinates use one-based PDF pages and points from the upper left of the examined file. Linked versions can differ. The follow-up corrected the J31 section ranges and recovered the P23 repository link from a PDF annotation.
+The [coordinate dataset](data/evidence-coordinates.json) preserves 3,921 suggested rectangles. Each location records a one-based PDF page and [x0, y0, x1, y1] in unrotated PDF points measured from the top left. Linked versions can differ. The follow-up corrected the J31 section ranges and recovered the P23 repository link from a PDF annotation.
 
-GitHub Pages deploys the read-only index and evidence JSON from main. The earlier author interface is preserved on the v1-author branch. Browser-local author records are separate from this dataset.
+GitHub Pages deploys the read-only index and evidence JSON from main. Run `python3 scripts/build_public.py` to regenerate the page-only index. The site collapses duplicate page and section pairs. The coordinate dataset stays in the repository and is excluded from the Pages deployment.
+
+To run the archived viewer locally, run `python3 -m http.server 8766 --bind 127.0.0.1` in the extracted directory and open http://127.0.0.1:8766/. Browsing the index works locally. Publisher links require internet access.
+
+The [dataset documentation](data/README.md) describes the CC BY 4.0 dataset license, version checks and coordinate conventions.
