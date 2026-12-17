@@ -4,16 +4,133 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#173439;font:15px/1.5 system-ui}header{background:#11383c;color:white;padding:20px 4%;display:flex;align-items:center;gap:15px;flex-wrap:wrap}h1{font:28px Georgia;margin:0 auto 0 0}h2{font:24px Georgia;margin:12px 0}small,b,label,th{font-size:13px}button,input,select,textarea{font:inherit;padding:9px;border:1px solid #becfcb;border-radius:6px;background:white;color:inherit}button,select{cursor:pointer}button:hover,a{color:#007161}header input,header button{color:#163639}nav{display:flex;flex-wrap:wrap;gap:10px;padding:16px 4%}nav input{flex:1;min-width:160px}main{display:grid;grid-template-columns:49% 51%;margin:0 4%;background:white;border:1px solid #dae3df;border-radius:10px;overflow:hidden}section,article{height:calc(100vh - 170px);overflow:auto}article{padding:22px;border-left:1px solid #dae3df;overflow-wrap:anywhere}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:10px;border-bottom:1px solid #dae3df}th{position:sticky;top:0;background:#edf3f1}tr{cursor:pointer}tr:hover,.active{background:#dcf2eb}td:first-child{font-weight:bold}td:last-child{font-size:12px}summary{cursor:pointer;font-weight:600;margin:12px 0}aside{background:#fff4d7;padding:12px;border-radius:6px;font-size:14px}textarea{width:100%;min-height:85px}form>*{margin:5px 0}form button{background:#11665f;color:white}form button:hover{color:#fff;background:#174247}#msg{color:#924617} @media(max-width:850px){main{display:block}section{height:32vh}article{height:auto}td{padding:6px}header{gap:8px}}
 .mast{flex:1 1 560px}.mast div{margin-top:6px;color:#a9e3d6;letter-spacing:.08em;font-weight:600}.pdf{display:inline-block;background:#11665f;color:white;padding:8px 14px;border-radius:6px;text-decoration:none;margin:8px 8px 0 0}.pdf:hover{background:#174247}section,article{height:calc(100dvh - 220px);min-height:320px}@media(max-width:850px){section{height:32vh;min-height:180px}article{height:auto}}
+
+.left{position:relative;min-width:0}
+section,#reader,article{overscroll-behavior:contain}
+#reader:not([hidden]){position:absolute;inset:0;display:flex;flex-direction:column;background:#f4f6f5;z-index:2;overflow:auto}
+.tools{display:flex;align-items:center;gap:8px;padding:8px 12px;background:#11383c;color:white}
+.tools strong{flex:1;font-size:14px}
+.tools button{font-size:13px;color:#11383c;padding:4px 8px}
+#closePdf{font-size:20px;line-height:1}
+#hint{padding:6px 12px;font-size:12px}
+#frame{flex:1;width:100%;min-height:110px;border:none}
+#reader a{margin:12px}
+button.pdf:hover{color:white}
 </style>
 <header><div class="mast"><h1>Multiple Instance Learning as a pooling operation in computational pathology</h1><div>Evidence Review</div></div><span id="count"></span><input id="author" placeholder="Author ID" aria-label="Author ID"><button id="download">Export decisions ↓</button></header>
 <nav><input id="search" placeholder="Search title, DOI, field or study ID" aria-label="Search"><select id="study" aria-label="Study"><option value="">All 62 studies</option></select><select id="status" aria-label="Decision"><option value="">All decisions</option><option>Pending</option><option>Confirmed</option><option>Correction</option><option>Unclear</option><option>Incomplete access</option><option>Not applicable</option></select></nav>
-<main><section><table><thead><tr><th>Study</th><th>Extraction field</th><th>Decision</th></tr></thead><tbody id="list"></tbody></table></section><article id="detail">Loading local evidence…</article></main>
+<main><div class="left"><section><table><thead><tr><th>Study</th><th>Extraction field</th><th>Decision</th></tr></thead><tbody id="list"></tbody></table></section>
+<div id="reader" role="region" aria-label="Source PDF" hidden>
+ <div class="tools"><strong id="paperId"></strong>
+ <button id="choose">Local PDF</button><input type="file" accept="application/pdf" id="file" hidden>
+ <button id="closePdf" aria-label="Close PDF" title="Close PDF">×</button></div>
+ <div id="hint" role="status"></div>
+ <iframe id="frame" title="Source paper" referrerpolicy="no-referrer" hidden></iframe>
+</div></div><article id="detail">Loading local evidence…</article></main>
 <script type="module">
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const papers=await fetch('evidence.json').then(r=>r.json())
 const rows=papers.flatMap(p=>p.fields.map(f=>({p,f,key:p.study+'-'+f.field})))
 for(const p of papers)$('study').add(new Option(p.study+' · '+p.title.slice(0,25)+'…',p.study))
 let current,records={},author=''
+const publicPDF={
+  "P01": "https://proceedings.mlr.press/v80/ilse18a/ilse18a.pdf",
+  "P03": "https://openaccess.thecvf.com/content/CVPR2021/papers/Li_Dual-Stream_Multiple_Instance_Learning_Network_for_Whole_Slide_Image_Classification_CVPR_2021_paper.pdf",
+  "P05": "https://arxiv.org/pdf/2203.12081.pdf",
+  "P06": "https://openaccess.thecvf.com/content/CVPR2022/papers/Chen_Scaling_Vision_Transformers_to_Gigapixel_Images_via_Hierarchical_Self-Supervised_Learning_CVPR_2022_paper.pdf",
+  "P07": "https://openaccess.thecvf.com/content/CVPR2023/papers/Liu_Multiple_Instance_Learning_via_Iterative_Self-Paced_Supervised_Contrastive_Learning_CVPR_2023_paper.pdf",
+  "P08": "https://openaccess.thecvf.com/content/CVPR2023/papers/Lin_Interventional_Bag_Multi-Instance_Learning_on_Whole-Slide_Pathological_Images_CVPR_2023_paper.pdf",
+  "P09": "https://arxiv.org/pdf/2307.15254.pdf",
+  "P10": "https://arxiv.org/pdf/2303.13405.pdf",
+  "P11": "https://openaccess.thecvf.com/content/WACV2024/papers/Raswa_Attention-Guided_Prototype_Mixing_Diversifying_Minority_Context_on_Imbalanced_Whole_Slide_WACV_2024_paper.pdf",
+  "P12": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/06954.pdf",
+  "P13": "https://www.ecva.net/papers/eccv_2024/papers_ECCV/papers/05548.pdf",
+  "P14": "https://arxiv.org/pdf/2407.11448.pdf",
+  "P15": "https://openaccess.thecvf.com/content/CVPR2024/papers/Tang_Feature_Re-Embedding_Towards_Foundation_Model-Level_Performance_in_Computational_Pathology_CVPR_2024_paper.pdf",
+  "P16": "https://openaccess.thecvf.com/content/CVPR2024/papers/Li_Dynamic_Graph_Representation_with_Knowledge-aware_Attention_for_Histopathology_Whole_Slide_CVPR_2024_paper.pdf",
+  "P17": "https://openaccess.thecvf.com/content/CVPR2024/papers/Shi_ViLa-MIL_Dual-scale_Vision-Language_Multiple_Instance_Learning_for_Whole_Slide_Image_CVPR_2024_paper.pdf",
+  "P18": "https://openaccess.thecvf.com/content/CVPR2024/papers/Zheng_Dynamic_Policy-Driven_Adaptive_Multi-Instance_Learning_for_Whole_Slide_Image_Classification_CVPR_2024_paper.pdf",
+  "P19": "https://openaccess.thecvf.com/content/CVPR2024/papers/Kapse_SI-MIL_Taming_Deep_MIL_for_Self-Interpretability_in_Gigapixel_Histopathology_CVPR_2024_paper.pdf",
+  "P20": "https://www.proceedings.com/content/079/079017-0338open.pdf",
+  "P22": "https://arxiv.org/pdf/2504.14783.pdf",
+  "P23": "https://arxiv.org/pdf/2506.02408.pdf",
+  "P24": "https://arxiv.org/pdf/2505.10649.pdf",
+  "P25": "https://openaccess.thecvf.com/content/ICCV2025/papers/Lee_Continual_Multiple_Instance_Learning_with_Enhanced_Localization_for_Histopathological_Whole_ICCV_2025_paper.pdf",
+  "P26": "https://openaccess.thecvf.com/content/ICCV2025/papers/Chen_Cracking_Instance_Jigsaw_Puzzles_An_Alternative_to_Multiple_Instance_Learning_ICCV_2025_paper.pdf",
+  "P27": "https://arxiv.org/pdf/2603.22198.pdf",
+  "P28": "https://arxiv.org/pdf/2505.15504.pdf",
+  "P29": "https://arxiv.org/pdf/2508.03081.pdf",
+  "P30": "https://openaccess.thecvf.com/content/CVPR2026/papers/Li_Universal-to-Specific_Dynamic_Knowledge-Guided_Multiple_Instance_Learning_for_Few-Shot_Whole_Slide_CVPR_2026_paper.pdf",
+  "P31": "https://openaccess.thecvf.com/content/CVPR2026/papers/Hong_Every_Error_has_Its_Magnitude_Asymmetric_Mistake_Severity_Training_for_CVPR_2026_paper.pdf",
+  "J02": "https://arxiv.org/pdf/2004.09666",
+  "J04": "https://arxiv.org/pdf/2006.13932",
+  "J05": "https://arxiv.org/pdf/2108.02278",
+  "J09": "https://arxiv.org/pdf/2211.01256",
+  "J10": "https://www.nature.com/articles/s41551-025-01516-3.pdf",
+  "J11": "https://www.nature.com/articles/s41698-025-00799-8.pdf",
+  "J13": "https://arxiv.org/pdf/2308.15474",
+  "J14": "https://arxiv.org/pdf/2307.12914",
+  "J15": "https://www.nature.com/articles/s41586-024-07441-w.pdf",
+  "J17": "https://arxiv.org/pdf/2009.11169",
+  "J18": "https://arxiv.org/pdf/2010.06440",
+  "J19": "https://arxiv.org/pdf/1904.12739",
+  "J20": "https://arxiv.org/pdf/2107.09405",
+  "J21": "https://arxiv.org/pdf/2009.10190",
+  "J23": "https://arxiv.org/pdf/2306.16180",
+  "J26": "https://arxiv.org/pdf/2212.06515",
+  "J27": "https://arxiv.org/pdf/2304.00216",
+  "J29": "https://arxiv.org/pdf/2404.00351",
+  "J30": "https://arxiv.org/pdf/2307.02249"
+}
+let selectedFile,activeRow
+function closeReader(restore=true){
+ if($('reader').hidden)return
+ activeRow=null
+ $('reader').hidden=true
+ $('frame').removeAttribute('src')
+ $('frame').hidden=true
+ document.querySelector('.left section').inert=false
+ if(restore)$('preview')?.focus({preventScroll:true})
+}
+function displayPDF(row,url,local){
+ const page=row.f.candidates[0]?.page||1
+ $('hint').textContent=local?'Local PDF · SHA-256 matched.':'External PDF · Version unverified. If blocked or different, choose Local PDF.'
+ $('frame').src=url+'#page='+page+'&view=FitH'
+ $('frame').hidden=false
+}
+function openReader(row){
+ activeRow=row
+ $('paperId').textContent=row.key+' · PDF'
+ $('reader').hidden=false
+ document.querySelector('.left section').inert=true
+ $('closePdf').focus({preventScroll:true})
+ const local=selectedFile?.study===row.p.study
+ const url=local?selectedFile.url:publicPDF[row.p.study]
+ if(url)displayPDF(row,url,local)
+ else $('hint').textContent='Select '+row.p.filename+' using Local PDF. You can download it from the private GitHub link first. Files stay on this device.'
+}
+$('closePdf').onclick=()=>closeReader()
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReader()})
+$('choose').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+ const file=$('file').files[0],row=activeRow
+ $('file').value=''
+ if(!file||!row)return
+ try{
+  const digest=await crypto.subtle.digest('SHA-256',await file.arrayBuffer())
+  if(row!==activeRow)return
+  const hash=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('')
+  if(hash!==row.p.source_sha256){
+   $('hint').textContent='Different file or version. Select '+row.p.filename+'. The viewer has not changed.'
+   return
+  }
+  if(selectedFile)URL.revokeObjectURL(selectedFile.url)
+  selectedFile={study:row.p.study,url:URL.createObjectURL(new Blob([file],{type:'application/pdf'}))}
+  displayPDF(row,selectedFile.url,true)
+ }catch{
+  if(activeRow===row)$('hint').textContent='Could not verify the file. Choose the original PDF again.'
+ }
+}
 function render(){
  const q=$('search').value.trim().toLowerCase()
  const filtered=rows.filter(({p,f,key})=>(!$('study').value||p.study===$('study').value)&&(!$('status').value||$('status').value===(records[key]?.decision||'Pending'))&&[key,p.title,p.doi,f.label].join(' ').toLowerCase().includes(q))
@@ -23,6 +140,7 @@ function render(){
  show(current)
 }
 function show(row){
+ if(current!==row)closeReader(false)
  current=row
  document.querySelector('.active')?.classList.remove('active')
  if(!row){$('detail').textContent='No matching fields.';return}
@@ -30,7 +148,7 @@ function show(row){
  document.querySelector('[data-id="'+key+'"]').classList.add('active')
  $('detail').innerHTML=`<b>${key} · ${esc(f.label)}</b><h2>${esc(p.title)}</h2>
  <a target="_blank" rel="noopener" href="${esc(p.url)}">${esc(p.doi||'Publication record · DOI missing from local metadata')} ↗</a>
- <div><a class="pdf" target="_blank" rel="noopener noreferrer" href="https://github.com/VatsalPatel18/pr-auc-papers/blob/17a621dd09779bac8d228b101368ea68f1d943ed/mil-papers/${p.study.startsWith('P')?'top31':'journal-set'}/pdfs/${encodeURIComponent(p.filename)}">Open source PDF ↗</a><small>Requires private GitHub access</small></div>
+ <div><button class="pdf" id="preview" aria-controls="reader">Open source PDF</button><a target="_blank" rel="noopener noreferrer" href="https://github.com/VatsalPatel18/pr-auc-papers/blob/17a621dd09779bac8d228b101368ea68f1d943ed/mil-papers/${p.study.startsWith('P')?'top31':'journal-set'}/pdfs/${encodeURIComponent(p.filename)}">GitHub ↗</a> <small>Private access required</small></div>
  <p>${esc(p.filename)}<br><small>SHA-256 · ${p.source_sha256}</small></p>
  <details><summary>Source coverage and earlier audit</summary>${Object.entries(p.audit).map(([k,v])=>'<p><b>'+esc(k.replaceAll('_',' '))+'</b><br>'+esc(v)+'</p>').join('')}</details>
  <aside>Automatic matches only. Check the original document independently. PDF pages start at 1. Boxes use points from the top left, in x₀, y₀, x₁, y₁ order.
@@ -41,6 +159,7 @@ function show(row){
  <details><summary>Reveal earlier extraction for comparison</summary><p>${esc(f.finding)}</p></details>
  <select id="decision" aria-label="Decision">${Array.from($('status').options).slice(1).map(o=>'<option>'+o.text+'</option>').join('')}</select>
  <button>Save decision</button><div id="msg"></div><small>Saved in this browser for this author only. Export before changing devices. Pending clears a saved decision.</small></form>`
+ $('preview').onclick=()=>openReader(row)
  $('decision').value=r?.decision||'Pending'
  document.querySelector('form').onsubmit=e=>{
  e.preventDefault()

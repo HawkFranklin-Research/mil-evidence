@@ -9,3 +9,5 @@ Enter your author ID, select a field and check the cited source. Open source PDF
 Decisions stay in this browser under your author ID. Export decisions before changing devices or clearing browser data and share the JSON privately with the review team.
 
 Before final release, reconcile author exports, remove editing controls and private PDF links, and publish only the adjudicated evidence. Unpublish the temporary Pages site when review ends.
+
+**Open source PDF** overlays the study list. Close it with × to return to the same row. The viewer starts at the first suggested PDF page when supported by your browser. External copies can change or block embedding. Use **Local PDF** to check the exact version against its SHA-256 digest without uploading anything. The most recent matching local file stays available until you reload or select a different matching file.
