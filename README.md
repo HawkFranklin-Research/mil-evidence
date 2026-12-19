@@ -15,9 +15,3 @@ GitHub Pages deploys the read-only index and evidence JSON from main. Run `pytho
 To run the archived viewer locally, run `python3 -m http.server 8766 --bind 127.0.0.1` in the extracted directory and open http://127.0.0.1:8766/. Browsing the index works locally. Publisher links require internet access.
 
 The [dataset documentation](data/README.md) describes the CC BY 4.0 dataset license, version checks and coordinate conventions.
-
-### Temporary author mode
-
-Append `?review=1` to the portal URL. Reviewers supply their own assigned JSON packet. The form runs in the right pane and stores its records in the current browser profile. Export to a private location after each session. The query parameter is public and provides no authentication. Keep assignment files, notes and exports outside the website repository. The default view remains read-only.
-
-After collecting and reconciling exports, remove the review module and stylesheet, their references and hooks in index.html and the two extra files from the Pages workflow. Retain the private records and the frozen public release separately.

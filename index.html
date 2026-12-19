@@ -58,7 +58,7 @@ article{border:0;border-top:2px solid var(--line)}
 .bar,.search,#intro,.legend{padding:8px 12px}#intro{gap:6px}h2{font-size:17px}
 
 }
-</style><link rel="stylesheet" href="review.css"></head>
+</style></head>
 <body>
 <header><h1>Multiple Instance Learning as a pooling operation in computational pathology</h1><p>Evidence Review</p></header>
 <main>
@@ -74,17 +74,16 @@ article{border:0;border-top:2px solid var(--line)}
 <iframe hidden id="frame" title="Publisher article" referrerpolicy="no-referrer"></iframe>
 </div></section>
 <article>
-<div id="review" role="region" aria-label="Author review" hidden></div>
 <div id="intro"><div class="line"><code id="study"></code><button class="primary" id="open" disabled>Open article</button></div>
 <h2 id="title"></h2><a id="record" target="_blank" rel="noopener noreferrer"></a></div>
-<div class="bar"><b>Extraction fields</b><button id="reviewToggle" hidden>Author review</button></div>
+<div class="bar"><b>Extraction fields</b><small>Suggested PDF pages</small></div>
 <div id="fields"></div>
 <div class="legend">PDF pages start at 1. Page numbers can differ across editions.</div>
 </article></main>
 <script type="module">
 const $=id=>document.getElementById(id)
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el}
-let selected,reviewer
+let selected
 function showStudy(p){
  selected=p
  for(const b of $('papers').children)b.setAttribute('aria-current',String(b.dataset.study===p.study))
@@ -114,7 +113,6 @@ function showStudy(p){
    if(l.section)line.firstChild.append(node('small',' · '+l.section))
    box.append(line)
   }
-  reviewer?.field(p,f,box,summary)
   item.append(summary,box)
   item.ontoggle=()=>{
    if(!item.open)return
@@ -168,12 +166,12 @@ function closeReader(){
  $('open').focus({preventScroll:true})
 }
 $('close').onclick=closeReader
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('review').hidden)reviewer.close();else closeReader()}})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeReader()})
 try{
  const papers=await fetch('evidence.json').then(r=>r.json())
  function filter(){
   const q=$('search').value.trim().toLowerCase()
-  const rows=papers.filter(p=>(!reviewer?.items || reviewer.items[p.study+"-F01"]) && [p.study,p.title,p.doi].join(' ').toLowerCase().includes(q))
+  const rows=papers.filter(p=>[p.study,p.title,p.doi].join(' ').toLowerCase().includes(q))
   $('count').textContent=rows.length+' of '+papers.length
   $('papers').replaceChildren()
   for(const p of rows){
@@ -189,11 +187,5 @@ try{
  $('search').oninput=filter
  filter()
  showStudy(papers[0])
- if(new URLSearchParams(location.search).has('review')){
-  const {start}=await import('./review.js')
-  reviewer=start(papers,()=>{closeReader();$('search').value='';filter();showStudy(papers.find(p=>!reviewer.items||reviewer.items[p.study+'-F01']))})
-  $('reviewToggle').hidden=false
-  reviewer.menu()
- }
 }catch{$('papers').textContent='Could not load the study list. Please reload.'}
 </script></body></html>
