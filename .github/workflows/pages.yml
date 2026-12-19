@@ -30,7 +30,7 @@ jobs:
               assert len(p["fields"]) == len({f["field"] for f in p["fields"]}) == 23
           PY
           mkdir public
-          cp index.html evidence.json public/
+          cp index.html evidence.json review.js review.css public/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: public
