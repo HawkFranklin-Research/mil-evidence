@@ -114,7 +114,7 @@
     "field": "F09",
     "label": "Measured imbalance",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "Bag class ratios and the proportion of informative instances are not reported in the reviewed PDF."
    },
    {
     "field": "F10",
@@ -429,7 +429,7 @@
     "field": "F09",
     "label": "Measured imbalance",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "Bag class ratios and the proportion of informative instances are not reported in the reviewed PDF."
    },
    {
     "field": "F10",
@@ -544,7 +544,7 @@
     "field": "F19",
     "label": "Measured computational requirements",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "The reviewed PDF does not report measured runtime, peak memory, parameter counts or FLOPs."
    },
    {
     "field": "F20",
@@ -2271,8 +2271,13 @@
    {
     "field": "F16",
     "label": "Variability and statistical support",
-    "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "locations": [
+     {
+      "page": 6,
+      "section": "Table 1"
+     }
+    ],
+    "reference": "Compare the reported scores in Table 1. The table gives point estimates without confidence intervals or standard deviations."
    },
    {
     "field": "F17",
@@ -3195,8 +3200,13 @@
    {
     "field": "F16",
     "label": "Variability and statistical support",
-    "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "locations": [
+     {
+      "page": 7,
+      "section": "Tables 1 and 2"
+     }
+    ],
+    "reference": "Compare the reported scores in Tables 1 and 2. The tables give point estimates without confidence intervals or standard deviations."
    },
    {
     "field": "F17",
@@ -5018,7 +5028,7 @@
     "field": "F19",
     "label": "Measured computational requirements",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "The reviewed PDF does not report measured runtime, peak memory, parameter counts or FLOPs."
    },
    {
     "field": "F20",
@@ -5498,7 +5508,7 @@
     "field": "F09",
     "label": "Measured imbalance",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "Per-class counts and the proportion of informative instances are not reported in the reviewed PDF."
    },
    {
     "field": "F10",
@@ -8707,7 +8717,7 @@
     "field": "F20",
     "label": "Reproducibility resources",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "The reviewed PDF provides no link to the authors’ code or model checkpoints."
    },
    {
     "field": "F21",
@@ -9330,7 +9340,7 @@
     "field": "F20",
     "label": "Reproducibility resources",
     "locations": [],
-    "reference": "No supporting passage identified in the main paper. Separate supplementary material was unavailable for this check."
+    "reference": "The reviewed PDF provides no link to the authors’ code or model checkpoints."
    },
    {
     "field": "F21",
@@ -12076,7 +12086,7 @@
     "field": "F09",
     "label": "Measured imbalance",
     "locations": [],
-    "reference": "No supporting passage identified in the reviewed preprint."
+    "reference": "HPV-positive and HPV-negative counts are not reported in the reviewed PDF."
    },
    {
     "field": "F10",
@@ -15110,7 +15120,7 @@
     "field": "F20",
     "label": "Reproducibility resources",
     "locations": [],
-    "reference": "No supporting passage identified in the reviewed preprint."
+    "reference": "The reviewed PDF provides no link to the authors’ code or model checkpoints."
    },
    {
     "field": "F21",
@@ -16068,7 +16078,7 @@
     "field": "F20",
     "label": "Reproducibility resources",
     "locations": [],
-    "reference": "No supporting passage identified in the reviewed preprint."
+    "reference": "The reviewed PDF provides no link to the authors’ code or model checkpoints."
    },
    {
     "field": "F21",
@@ -16543,7 +16553,7 @@
     "field": "F09",
     "label": "Measured imbalance",
     "locations": [],
-    "reference": "No supporting passage identified in the reviewed preprint."
+    "reference": "Per-class counts for TCGA-BRCA, TCGA-LUNG and TCGA-RCC are not reported in the reviewed PDF."
    },
    {
     "field": "F10",
@@ -18842,7 +18852,7 @@
     "field": "F19",
     "label": "Measured computational requirements",
     "locations": [],
-    "reference": "No supporting passage identified in the reviewed preprint."
+    "reference": "The reviewed PDF does not report measured runtime, peak memory, parameter counts or FLOPs."
    },
    {
     "field": "F20",

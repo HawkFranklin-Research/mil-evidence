@@ -18,5 +18,5 @@ for p in papers:
             if entry not in entries: entries.append(entry)
         f['locations']=entries
         mapped+=bool(entries)
-assert (boxes,mapped)==(3921,1412)
+assert (boxes,mapped)==(3924,1414)
 (root/'evidence.json').write_text(json.dumps(papers,ensure_ascii=False,indent=1)+'\n')
